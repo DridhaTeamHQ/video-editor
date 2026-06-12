@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUTROOM EDITOR</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+
+<div class="ed-root">
+
+  <!-- ============ top bar ============ -->
+  <header class="ed-top">
+    <div class="ed-top-left">
+      <a class="ed-logo" href="/"><span class="logo-mark"></span>CUTROOM</a>
+      <span class="ed-projname mono" id="edProjName">—</span>
+    </div>
+    <div class="ed-transport">
+      <button class="tbtn" id="undoBtn" title="Undo (Ctrl+Z)">⟲</button>
+      <button class="tbtn" id="redoBtn" title="Redo (Ctrl+Y)">⟳</button>
+      <span class="tsep"></span>
+      <button class="tbtn tbtn-play" id="playBtn" title="Space">▶</button>
+      <span class="ed-tc mono" id="edTc">00:00:00:00</span>
+      <span class="tsep"></span>
+      <button class="tbtn" id="zoomOut" title="Zoom out">−</button>
+      <button class="tbtn" id="zoomIn" title="Zoom in">+</button>
+    </div>
+    <div class="ed-top-right">
+      <span class="save-dot mono" id="saveDot">SAVED</span>
+      <button class="btn-render" id="renderBtn">RENDER <span id="renderState" class="mono"></span></button>
+      <a class="btn-out mono hidden" id="outLink" target="_blank">▶ OUTPUT</a>
+    </div>
+  </header>
+
+  <!-- ============ center: monitor + inspector ============ -->
+  <div class="ed-mid">
+    <aside class="ed-layers">
+      <div class="panel-title mono">LAYERS</div>
+      <div id="layerList"></div>
+      <div class="panel-title mono" style="margin-top:18px">GRADE</div>
+      <div class="grade-row" id="gradeRow">
+        <button data-g="none">NONE</button>
+        <button data-g="clean">CLEAN</button>
+        <button data-g="vibrant">VIBRANT</button>
+        <button data-g="cinematic">CINE</button>
+        <button data-g="moody">MOODY</button>
+      </div>
+    </aside>
+
+    <div class="ed-monitor-wrap">
+      <div class="ed-monitor" id="monitorBox">
+        <canvas id="monitor"></canvas>
+        <div class="monitor-hint mono" id="monitorHint"></div>
+      </div>
+    </div>
+
+    <aside class="ed-inspector">
+      <div class="panel-title mono">INSPECTOR</div>
+      <div id="inspector" class="insp-body">
+        <p class="insp-empty mono">SELECT A CLIP<br>ON THE TIMELINE</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ timeline ============ -->
+  <div class="ed-timeline" id="timelineWrap">
+    <div class="tl-scroll" id="tlScroll">
+      <div class="tl-inner" id="tlInner">
+        <div class="tl-ruler" id="ruler"></div>
+        <div class="tl-tracks" id="tracks"></div>
+        <div class="tl-playhead" id="tlPlayhead"><i></i></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="mediaPool" class="hidden"></div>
+<script src="editor.js"></script>
+</body>
+</html>

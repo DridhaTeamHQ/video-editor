@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUTROOM — the edit cuts itself</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- film grain + scanline overlay -->
+<svg class="grain" aria-hidden="true">
+  <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/></filter>
+  <rect width="100%" height="100%" filter="url(#noise)"/>
+</svg>
+
+<header class="nav">
+  <a class="logo" href="#" data-nav="home">
+    <span class="logo-mark"></span>CUTROOM
+  </a>
+  <nav class="nav-links">
+    <a href="#pipeline" data-nav="home">PIPELINE</a>
+    <a href="#bring" data-nav="home">INPUT/OUTPUT</a>
+    <a href="#brain" data-nav="home">THE BRAIN</a>
+  </nav>
+  <div class="nav-right">
+    <button class="key-chip" id="keyChip" title="Gemini API key">
+      <span class="key-dot" id="keyDot"></span><span id="keyLabel">NO BRAIN KEY</span>
+    </button>
+    <button class="btn btn-solid" id="openStudio">OPEN STUDIO <span class="btn-arr">→</span></button>
+  </div>
+</header>
+
+<!-- ============================== LANDING ============================== -->
+<main id="landing">
+
+  <section class="hero">
+    <div class="hero-meta mono">
+      <span>SYS/CUTROOM v0.1</span>
+      <span class="rec"><i></i>REC</span>
+      <span id="tc" class="tc">00:00:00:00</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line"><span class="word reveal-word">THE</span> <span class="word reveal-word">EDIT</span></span>
+      <span class="line"><span class="word reveal-word accent">CUTS</span> <span class="word reveal-word outline">ITSELF.</span></span>
+    </h1>
+
+    <p class="hero-sub reveal">You bring AI-generated character clips, b-roll and the script.
+    CUTROOM aligns, cuts, overlays, captions, grades and renders the finished video.
+    <em>No human in the editing seat.</em></p>
+
+    <div class="hero-cta reveal">
+      <button class="btn btn-solid btn-big" id="openStudio2">START AN EDIT <span class="btn-arr">→</span></button>
+      <span class="mono dim">FFMPEG LOCAL · GEMINI BRAIN · ~$0.30 / VIDEO</span>
+    </div>
+
+    <!-- animated timeline -->
+    <div class="timeline reveal" id="heroTimeline" aria-hidden="true">
+      <div class="playhead"><div class="playhead-tc mono" id="playheadTc">00:00:04:12</div></div>
+      <div class="track">
+        <span class="track-label mono">V2 B-ROLL</span>
+        <div class="lane">
+          <div class="block b-broll" style="left:18%;width:11%"><span>city_drone.mp4</span></div>
+          <div class="block b-broll" style="left:46%;width:9%"><span>hands_typing.mp4</span></div>
+          <div class="block b-broll" style="left:72%;width:13%"><span>macro_chip.mp4</span></div>
+        </div>
+      </div>
+      <div class="track">
+        <span class="track-label mono">V1 A-ROLL</span>
+        <div class="lane">
+          <div class="block b-aroll" style="left:0%;width:26%"><span>take_03 ★ 9/10</span></div>
+          <div class="block b-aroll" style="left:27%;width:31%"><span>take_01</span></div>
+          <div class="block b-aroll" style="left:59%;width:23%"><span>take_07 ★ 8/10</span></div>
+          <div class="block b-aroll" style="left:83%;width:17%"><span>take_02</span></div>
+        </div>
+      </div>
+      <div class="track">
+        <span class="track-label mono">A1 VOICE</span>
+        <div class="lane lane-wave" id="waveLane"></div>
+      </div>
+      <div class="track">
+        <span class="track-label mono">A2 MUSIC</span>
+        <div class="lane"><div class="block b-music" style="left:0;width:100%"><span>bed_minimal.wav · ducked −12dB</span></div></div>
+      </div>
+      <div class="track">
+        <span class="track-label mono">CC WORDS</span>
+        <div class="lane lane-cc" id="ccLane"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-inner mono" id="marqueeInner"></div>
+  </div>
+
+  <!-- pipeline -->
+  <section class="section" id="pipeline">
+    <div class="section-head reveal">
+      <span class="kicker mono">HOW IT WORKS</span>
+      <h2>FIVE STAGES.<br><span class="dim2">ZERO HANDS.</span></h2>
+    </div>
+    <div class="stages">
+      <article class="stage reveal">
+        <span class="stage-num mono">01</span>
+        <h3>INGEST</h3>
+        <p>Every clip probed. The script force-aligned to the audio — word-level timestamps, ±50ms. Breath gaps become legal cut points.</p>
+        <span class="stage-tag mono">WHISPERX · DETERMINISTIC · $0</span>
+      </article>
+      <article class="stage reveal">
+        <span class="stage-num mono">02</span>
+        <h3>PERCEIVE</h3>
+        <p>Gemini Flash watches each clip with audio. Rates the takes. Flags AI artifacts, lip-sync drift, dead air — timestamped.</p>
+        <span class="stage-tag mono">GEMINI FLASH · ~$0.05</span>
+      </article>
+      <article class="stage reveal">
+        <span class="stage-num mono">03</span>
+        <h3>PLAN</h3>
+        <p>Gemini Pro reads everything — script, takes, your generation prompts, the b-roll shelf — and writes the Edit Decision List. Every cut, every overlay, every beat.</p>
+        <span class="stage-tag mono">GEMINI PRO · ~$0.20</span>
+      </article>
+      <article class="stage reveal">
+        <span class="stage-num mono">04</span>
+        <h3>ASSEMBLE</h3>
+        <p>Your b-roll mapped to script beats — fullscreen or picture-in-picture. Music bed ducked under the voice. Word-pop captions typeset.</p>
+        <span class="stage-tag mono">YOUR FOOTAGE · $0</span>
+      </article>
+      <article class="stage reveal">
+        <span class="stage-num mono">05</span>
+        <h3>RENDER</h3>
+        <p>An EDL compiler turns the plan into FFmpeg filtergraphs. Scene-by-scene, color-matched, −14 LUFS. Revisions re-render only what changed.</p>
+        <span class="stage-tag mono">FFMPEG LOCAL · $0</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- bring / get -->
+  <section class="section" id="bring">
+    <div class="io-grid">
+      <div class="io-col reveal">
+        <span class="kicker mono">YOU BRING</span>
+        <ul class="io-list">
+          <li><b>A-ROLL</b><span>AI character clips — Veo, Sora, Kling. One per script section, takes welcome.</span></li>
+          <li><b>B-ROLL</b><span>AI clips related to the script, ready to drop between the talking.</span></li>
+          <li><b>SCRIPT</b><span>The full text. It becomes the alignment spine of the whole edit.</span></li>
+          <li><b>PROMPTS</b><span>The prompt behind each clip — the editor reads them like shot notes.</span></li>
+        </ul>
+      </div>
+      <div class="io-divider" aria-hidden="true"><span class="mono">→ CUTROOM →</span></div>
+      <div class="io-col reveal">
+        <span class="kicker mono">YOU GET</span>
+        <ul class="io-list">
+          <li><b>ONE FILE</b><span>The finished video. Cut on breaths, b-roll on beats.</span></li>
+          <li><b>CAPTIONS</b><span>Word-by-word karaoke pop, burned in.</span></li>
+          <li><b>SOUND</b><span>Music auto-ducked under the voice. −14 LUFS, YouTube-ready.</span></li>
+          <li><b>THE EDL</b><span>The full decision list as JSON — open it in Resolve if you ever doubt the machine.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- brain -->
+  <section class="section" id="brain">
+    <div class="section-head reveal">
+      <span class="kicker mono">THE BRAIN</span>
+      <h2>IT ACTUALLY <span class="accent">WATCHES</span><br>YOUR FOOTAGE.</h2>
+    </div>
+    <div class="brain-grid">
+      <div class="brain-card reveal">
+        <span class="mono dim">PERCEPTION</span>
+        <p>Gemini is the only frontier model that natively watches video <em>with audio</em> and reasons about timestamps in a single call. Frame-grabbing models are deaf. This one hears the breath before the cut.</p>
+      </div>
+      <div class="brain-card reveal">
+        <span class="mono dim">PRECISION</span>
+        <p>The AI never has to be frame-accurate. Forced alignment owns the exact cut frames; the model just says <span class="mono">"cut after 'amazing'"</span> and the compiler finds the frame.</p>
+      </div>
+      <div class="brain-card reveal">
+        <span class="mono dim">SELF-REVIEW</span>
+        <p>Phase 4: the editor watches its own render, critiques it, and revises the EDL. Only changed scenes re-render. No shipping tool does this.</p>
+      </div>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><span class="stat-num mono" data-count="0.30" data-prefix="$">$0.00</span><span class="mono dim">COST / 10-MIN VIDEO</span></div>
+      <div class="stat"><span class="stat-num mono" data-count="50" data-suffix="ms">0ms</span><span class="mono dim">WORD TIMING ACCURACY</span></div>
+      <div class="stat"><span class="stat-num mono" data-count="0">0</span><span class="mono dim">HUMANS IN THE SEAT</span></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span class="mono">CUTROOM — AUTO AI VIDEO EDITOR</span>
+    <span class="mono dim">LOCAL FFMPEG · GEMINI BRAIN · YOUR FOOTAGE</span>
+  </footer>
+</main>
+
+<!-- ============================== STUDIO ============================== -->
+<main id="studio" class="hidden">
+  <div class="studio-head">
+    <div>
+      <span class="kicker mono">STUDIO</span>
+      <input id="projName" class="proj-name" value="UNTITLED_EDIT_01" spellcheck="false">
+    </div>
+    <div class="studio-head-right mono">
+      <select id="projPicker" class="proj-picker mono" title="Open an existing project">
+        <option value="">OPEN PROJECT…</option>
+      </select>
+      <span id="studioTc" class="tc">00:00:00:00</span>
+      <button class="btn btn-ghost" data-nav="home">← BACK</button>
+    </div>
+  </div>
+
+  <div class="studio-grid">
+    <!-- left: inputs -->
+    <div class="studio-col">
+      <div class="panel reveal">
+        <div class="panel-head"><span class="mono">00 / STYLE REF</span><span class="mono dim">optional — copy this video's editing style</span></div>
+        <div class="drop drop-slim" id="dropStyle" data-role="styleref">
+          <p>DROP A REFERENCE VIDEO <span class="dim">— the editor studies its cuts, captions, pacing &amp; grade</span></p>
+        </div>
+        <div class="clip-list" id="listStyle"></div>
+      </div>
+
+      <div class="panel reveal">
+        <div class="panel-head"><span class="mono">01 / A-ROLL</span><span class="mono dim">character clips</span></div>
+        <div class="drop" id="dropAroll" data-role="aroll">
+          <span class="drop-icon">▣</span>
+          <p>DROP CHARACTER CLIPS<br><span class="dim">or click — mp4 / mov / webm</span></p>
+        </div>
+        <div class="clip-list" id="listAroll"></div>
+      </div>
+
+      <div class="panel reveal">
+        <div class="panel-head"><span class="mono">02 / B-ROLL</span><span class="mono dim">cutaway clips</span></div>
+        <div class="drop" id="dropBroll" data-role="broll">
+          <span class="drop-icon">▤</span>
+          <p>DROP B-ROLL<br><span class="dim">the prompts you used = shot notes</span></p>
+        </div>
+        <div class="clip-list" id="listBroll"></div>
+      </div>
+
+      <div class="panel reveal">
+        <div class="panel-head"><span class="mono">03 / SCRIPT</span><span class="mono dim">the alignment spine</span></div>
+        <textarea id="script" class="script" spellcheck="false"
+          placeholder="Paste the full script here. Every word becomes a caption; every sentence becomes a beat the editor can cut on."></textarea>
+      </div>
+
+      <div class="panel reveal">
+        <div class="panel-head"><span class="mono">04 / MUSIC</span><span class="mono dim">optional bed — will be ducked</span></div>
+        <div class="drop drop-slim" id="dropMusic" data-role="music">
+          <p>DROP A MUSIC FILE <span class="dim">— wav / mp3</span></p>
+        </div>
+        <div class="clip-list" id="listMusic"></div>
+      </div>
+    </div>
+
+    <!-- right: console -->
+    <div class="studio-col">
+      <div class="panel panel-console reveal">
+        <div class="panel-head"><span class="mono">CONSOLE</span><span class="mono" id="consoleState">IDLE</span></div>
+        <div class="aspect-row">
+          <span class="mono dim">FRAME</span>
+          <div class="aspect-opts" id="aspectOpts">
+            <button class="aspect-btn on" data-aspect="auto"><i class="ar ar-auto"></i>AUTO</button>
+            <button class="aspect-btn" data-aspect="9:16"><i class="ar ar-916"></i>9:16</button>
+            <button class="aspect-btn" data-aspect="16:9"><i class="ar ar-169"></i>16:9</button>
+            <button class="aspect-btn" data-aspect="1:1"><i class="ar ar-11"></i>1:1</button>
+          </div>
+        </div>
+        <div class="stages-rail" id="stagesRail">
+          <div class="rail-stage" data-stage="ingest"><i></i><b>INGEST</b><span class="mono dim" data-detail></span></div>
+          <div class="rail-stage" data-stage="perceive"><i></i><b>PERCEIVE</b><span class="mono dim" data-detail></span></div>
+          <div class="rail-stage" data-stage="plan"><i></i><b>PLAN</b><span class="mono dim" data-detail></span></div>
+          <div class="rail-stage" data-stage="render"><i></i><b>RENDER</b><span class="mono dim" data-detail></span></div>
+          <div class="rail-stage" data-stage="review"><i></i><b>REVIEW</b><span class="mono dim" data-detail></span></div>
+        </div>
+        <button class="btn btn-solid btn-big btn-cut" id="runBtn">CUT IT <span class="btn-arr">✂</span></button>
+        <p class="mono dim console-note" id="consoleNote">Brain key not set — the editor will run a deterministic fallback edit. Add your Gemini key for the full brain.</p>
+      </div>
+
+      <div class="panel panel-preview reveal">
+        <div class="panel-head"><span class="mono">OUTPUT</span><span class="mono dim" id="outMeta">—</span></div>
+        <div class="preview" id="preview">
+          <div class="preview-empty mono" id="previewEmpty">
+            <span class="preview-cross"></span>
+            NO RENDER YET
+          </div>
+          <video id="outVideo" class="hidden" controls></video>
+        </div>
+        <div class="preview-actions hidden" id="previewActions">
+          <a class="btn btn-ghost" id="downloadBtn" download>DOWNLOAD MP4</a>
+          <a class="btn btn-solid" id="editorBtn" target="_blank">OPEN IN EDITOR ✂</a>
+          <button class="btn btn-ghost" id="edlBtn">VIEW EDL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- key modal -->
+<div class="modal hidden" id="keyModal">
+  <div class="modal-box">
+    <span class="kicker mono">THE BRAIN</span>
+    <h3>GEMINI API KEY</h3>
+    <p class="dim">Stored locally in <span class="mono">.env</span> — never leaves your machine except to call Google.</p>
+    <input type="password" id="keyInput" class="key-input mono" placeholder="AIza...">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="keyCancel">CANCEL</button>
+      <button class="btn btn-solid" id="keySave">SAVE KEY</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDL modal -->
+<div class="modal hidden" id="edlModal">
+  <div class="modal-box modal-wide">
+    <span class="kicker mono">EDIT DECISION LIST</span>
+    <pre class="edl-pre mono" id="edlPre"></pre>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="edlClose">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

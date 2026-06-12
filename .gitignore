@@ -1,0 +1,20 @@
+# secrets — never commit the API key
+.env
+
+# user projects: uploaded media, renders, work files (private + huge)
+projects/
+
+# downloaded assets — Mixkit license forbids redistributing the files
+# (re-fetch locally; fonts are OFL-licensed and ARE committed)
+assets/sfx/
+assets/music/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# misc
+*.log
+test_brain.py
+.claude/
